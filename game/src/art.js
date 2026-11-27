@@ -424,8 +424,8 @@ export function drawTurkey(ctx, t, sx, sy, time) {
   ctx.translate(sx + width / 2, sy + height);
   if (t.invuln > 0 && Math.floor(time * 20) % 2 === 0) ctx.globalAlpha = 0.55;
 
-  // Squash and stretch: stretch when rising, squash on the way down and on landing.
-  const stretch = onGround ? 1 : Math.max(-0.16, Math.min(0.22, -vy / 3000));
+  // Squash and stretch: stretch when rising, squash on the way down; zero when standing.
+  const stretch = onGround ? 0 : Math.max(-0.16, Math.min(0.22, -vy / 3000));
   ctx.scale(1 - stretch * 0.55, 1 + stretch);
   if (t.facing < 0) ctx.scale(-1, 1);
   const bob = onGround ? Math.sin(runPhase * 2) * 2.5 : 0;
@@ -436,10 +436,15 @@ export function drawTurkey(ctx, t, sx, sy, time) {
 
   if (t.hiding) {
     // Only the tail feathers show above the hay; the rest of Tom is tucked away.
+    ctx.save();
+    ctx.translate(0, -78);
+    ctx.scale(0.85, 0.85);
+    drawTailFan(ctx);
+    ctx.restore();
     ctx.fillStyle = PAL.straw;
     ctx.font = 'bold 20px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('shh…', 0, -58);
+    ctx.fillText('shh…', 0, -126);
     ctx.restore();
     return;
   }
@@ -664,6 +669,7 @@ export function drawFarmer(ctx, f, sx, sy, time) {
 
   // Front arm with the net.
   const reach = state === 'corner' ? 16 : 0;
+  const droop = state === 'search' ? 16 : 0;
   ctx.strokeStyle = PAL.cream;
   ctx.beginPath();
   ctx.moveTo(22, -68);
@@ -673,13 +679,13 @@ export function drawFarmer(ctx, f, sx, sy, time) {
   ctx.lineWidth = 4;
   ctx.beginPath();
   ctx.moveTo(34 + swing * 4 + reach, -54 - swing * 6);
-  ctx.lineTo(52 + reach, -84 - swing * 6);
+  ctx.lineTo(52 + reach, -84 - swing * 6 + droop);
   ctx.stroke();
   ctx.strokeStyle = PAL.cream;
   ctx.lineWidth = 1.6;
   for (let i = 0; i < 4; i += 1) {
     ctx.beginPath();
-    ctx.arc(56 + reach, -88 - swing * 6, 6 + i * 3.2, 0, Math.PI * 2);
+    ctx.arc(56 + reach, -88 - swing * 6 + droop, 6 + i * 3.2, 0, Math.PI * 2);
     ctx.stroke();
   }
 

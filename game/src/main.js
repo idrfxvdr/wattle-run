@@ -110,7 +110,7 @@ function endStats() {
     corn: s.corn,
     closeCalls: s.closeCalls,
     stars: s.status === 'escaped' ? (s.time < 115 ? 3 : s.time < 145 ? 2 : 1) : 0,
-    best: stateMachine ? stateMachine.best : null,
+    best: (stateMachine && stateMachine.best) || { score: s.score },
   };
 }
 
