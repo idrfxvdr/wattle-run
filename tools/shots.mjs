@@ -111,6 +111,15 @@ async function main() {
   console.log('after Start -> screen:', await page.evaluate('window.__screen'));
 
   const x0 = await page.evaluate('window.__state.turkey.x');
+  const yBefore = await page.evaluate('window.__state.turkey.y');
+  await page.keyboard.down('Space');
+  // Headless software rendering runs at a low frame rate, so wait for the jump to land.
+  await page.waitForFunction('window.__state.turkey.jumps > 0 || window.__state.turkey.y < 470', { timeout: 4000 }).catch(() => {});
+  const yAfter = await page.evaluate('window.__state.turkey.y');
+  const jumps = await page.evaluate('window.__state.turkey.jumps');
+  await page.keyboard.up('Space');
+  console.log(`Space jump: y ${yBefore.toFixed(1)} -> ${yAfter.toFixed(1)} | jumps ${jumps}`);
+
   const d0 = await page.evaluate('window.__state.turkey.x / 30'); // 30 world pixels to the metre
   await page.keyboard.down('ArrowRight');
   await page.waitForTimeout(3000);
@@ -118,14 +127,6 @@ async function main() {
   const x1 = await page.evaluate('window.__state.turkey.x');
   const d1 = await page.evaluate('window.__state.turkey.x / 30');
   console.log(`held Right 3s: x ${x0.toFixed(1)} -> ${x1.toFixed(1)} | distance ${d0.toFixed(1)} -> ${d1.toFixed(1)} m`);
-
-  const yBefore = await page.evaluate('window.__state.turkey.y');
-  await page.keyboard.down('Space');
-  await page.waitForTimeout(150);
-  const yAfter = await page.evaluate('window.__state.turkey.y');
-  const jumps = await page.evaluate('window.__state.turkey.jumps');
-  await page.keyboard.up('Space');
-  console.log(`Space jump: y ${yBefore.toFixed(1)} -> ${yAfter.toFixed(1)} | jumps ${jumps}`);
 
   const moved = x1 > x0 + 100;
   const grew = d1 > d0;

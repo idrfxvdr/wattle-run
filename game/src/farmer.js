@@ -84,7 +84,7 @@ export function updateFarmer(farmer, world, dt) {
           farmer.surgeTimer = 5.5;
         }
       }
-      const speed = FARMER.chaseSpeed * (farmer.surge > 0 ? 1.25 : 1) * (gap > 760 ? 1.45 : gap < 200 ? 0.9 : 1);
+      const speed = FARMER.chaseSpeed * (farmer.surge > 0 ? 1.25 : 1) * (gap > 900 ? 1.45 : gap < 200 ? 0.9 : 1);
       // Close the gap; if very close, lunge with the net.
       if (gap < 120 && !turkey.hiding) {
         setState(farmer, FARMER_CORNER);

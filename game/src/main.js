@@ -40,6 +40,7 @@ let accumulator = 0;
 let drawnLine = '';
 let stateMachine = null;
 let audio = null;
+let inputRef = null;
 
 function announce(message) {
   status.textContent = message;
@@ -141,6 +142,11 @@ function startRun() {
   world.reset();
   accumulator = 0;
   drawnLine = '';
+  // The key that started the run must not also jump or dash on the first play frame.
+  if (inputRef) {
+    inputRef.takeJump();
+    inputRef.takeDash();
+  }
   announce('Run started. 3 feathers.');
 }
 
@@ -163,11 +169,14 @@ function handleEvents(events) {
 
 function runGame() {
   const input = createInput(canvas);
+  inputRef = input;
   audio = createAudio();
   stateMachine = createStateMachine();
   let last = performance.now();
-  let prevJump = false;
-  let prevDash = false;
+  // One-shot presses wait here until a simulation step can consume them, so a jump is never
+  // dropped on a frame that is shorter than the fixed step.
+  let pendingJump = false;
+  let pendingDash = false;
 
   function frame(now) {
     requestAnimationFrame(frame);
@@ -185,23 +194,27 @@ function runGame() {
     if (screen === SCREEN_PLAY) {
       const jumpHeld = input.jumpHeld();
       const dashHeld = input.dashHeld();
-      const jumpEdge = jumpHeld && !prevJump;
-      const dashEdge = dashHeld && !prevDash;
-      if (jumpEdge) audio.gobble();
-      if (dashEdge) audio.whoosh();
-      prevJump = jumpHeld;
-      prevDash = dashHeld;
-      let first = true;
+      const jumpEdge = input.takeJump();
+      const dashEdge = input.takeDash();
+      if (jumpEdge) {
+        pendingJump = true;
+        audio.gobble();
+      }
+      if (dashEdge) {
+        pendingDash = true;
+        audio.whoosh();
+      }
       while (accumulator >= STEP) {
         const controls = {
           direction: input.direction(),
-          jump: first && jumpEdge,
+          jump: pendingJump,
           jumpHeld,
-          dash: first && dashEdge,
+          dash: pendingDash,
           dashHeld,
           hideHeld: input.hideHeld(),
         };
-        first = false;
+        pendingJump = false;
+        pendingDash = false;
         const events = world.step(STEP, controls, false);
         handleEvents(events);
         accumulator -= STEP;

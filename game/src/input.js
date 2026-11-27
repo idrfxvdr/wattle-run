@@ -15,11 +15,16 @@ const HIDE = new Set(['ArrowDown', 'KeyS']);
 export function createInput(canvas) {
   const down = new Set();
   let actions = 0;
+  // One-shot presses, queued on the keydown itself so a quick tap is never lost between frames.
+  let jumpQueued = false;
+  let dashQueued = false;
 
   function onKeyDown(event) {
     if (isGameKey(event.code)) event.preventDefault();
     if (event.repeat) return;
     down.add(event.code);
+    if (JUMP.has(event.code)) jumpQueued = true;
+    if (DASH.has(event.code)) dashQueued = true;
     if (event.code === 'KeyP' || event.code === 'Escape') actions |= ACTION_PAUSE;
     if (event.code === 'KeyM') actions |= ACTION_MUTE;
     if (event.code === 'Enter' || event.code === 'Space') actions |= ACTION_CONFIRM;
@@ -50,6 +55,18 @@ export function createInput(canvas) {
     },
     dashHeld() {
       return anyHeld(DASH);
+    },
+    /** True once per jump key press; the press is queued even if it lands between frames. */
+    takeJump() {
+      const queued = jumpQueued;
+      jumpQueued = false;
+      return queued;
+    },
+    /** True once per dash key press. */
+    takeDash() {
+      const queued = dashQueued;
+      dashQueued = false;
+      return queued;
     },
     hideHeld() {
       return anyHeld(HIDE);
