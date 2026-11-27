@@ -82,8 +82,10 @@ function drawScene(screen) {
     drawHazard(ctx, h, px);
   }
 
-  drawTurkey(ctx, s.turkey, sx(s.turkey.x, camX), s.turkey.y, s.time);
-  drawFarmer(ctx, s.farmer, sx(s.farmer.x, camX), 560 - s.farmer.height, s.time);
+  if (screen !== 'title') {
+    drawTurkey(ctx, s.turkey, sx(s.turkey.x, camX), s.turkey.y, s.time);
+    drawFarmer(ctx, s.farmer, sx(s.farmer.x, camX), 560 - s.farmer.height, s.time);
+  }
 
   ctx.restore();
 

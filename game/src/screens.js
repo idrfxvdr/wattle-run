@@ -3,7 +3,7 @@
 // "Roasted!" caught screen and the "Free bird!" escaped screen with stars, stats and Restart.
 // screens.js only draws; the state machine in state.js decides which to show. One job: screens.
 
-import { PAL } from './art.js';
+import { PAL, rr } from './art.js';
 import { drawFarmer, drawTurkey } from './art.js';
 
 function handTitle(ctx, text, x, y, size) {
@@ -41,25 +41,84 @@ function button(ctx, label, x, y, w, h, primary) {
   ctx.restore();
 }
 
+/** A soft dark panel with feathered edges, so lettering reads over any backdrop. */
+function panel(ctx, x, y, w, h, r) {
+  ctx.save();
+  const g = ctx.createLinearGradient(0, y, 0, y + h);
+  g.addColorStop(0, 'rgba(24,12,22,0.80)');
+  g.addColorStop(0.7, 'rgba(24,12,22,0.62)');
+  g.addColorStop(1, 'rgba(24,12,22,0.10)');
+  ctx.fillStyle = g;
+  rr(ctx, x, y, w, h, r);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(233,196,106,0.35)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.restore();
+}
+
+/** A soft contact shadow under a character. */
+function softShadow(ctx, x, y, rx, ry, alpha = 0.35) {
+  ctx.save();
+  const g = ctx.createRadialGradient(x, y, 2, x, y, rx);
+  g.addColorStop(0, `rgba(20,10,8,${alpha})`);
+  g.addColorStop(1, 'rgba(20,10,8,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
 export function drawTitle(ctx, best) {
-  // Dim the dusk backdrop a touch so the lettering reads.
-  ctx.fillStyle = 'rgba(30,18,40,0.35)';
+  // Dim the dusk backdrop so the lettering and the comic scene read.
+  ctx.fillStyle = 'rgba(28,16,34,0.42)';
   ctx.fillRect(0, 0, 1280, 720);
 
-  handTitle(ctx, 'WATTLE RUN', 640, 150, 96);
+  // The title's own clear band: a soft dark panel behind the name and the buttons.
+  panel(ctx, 286, 26, 708, 372, 28);
+
+  handTitle(ctx, 'WATTLE RUN', 640, 108, 88);
   ctx.fillStyle = PAL.cream;
   ctx.font = '20px system-ui, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('A turkey escape the day before Thanksgiving', 640, 210);
+  ctx.fillText('A turkey escape the day before Thanksgiving', 640, 168);
 
-  button(ctx, 'Start', 490, 300, 300, 56, true);
-  button(ctx, 'How to play', 490, 372, 300, 48, false);
-  button(ctx, 'Best runs', 490, 432, 300, 48, false);
+  button(ctx, 'Start', 490, 196, 300, 54, true);
+  button(ctx, 'How to play', 490, 262, 300, 46, false);
+  button(ctx, 'Best runs', 490, 320, 300, 46, false);
+  if (best) {
+    ctx.fillStyle = PAL.straw;
+    ctx.font = '15px system-ui, sans-serif';
+    ctx.fillText('Best: ' + best.score + ' · ' + best.metres + ' m', 640, 386);
+  }
 
+  // The little comic scene in the foreground: Hollis sneaking up with the net, Tom looking back.
+  const groundY = 646;
+  ctx.fillStyle = 'rgba(233,196,106,0.20)';
+  ctx.fillRect(0, groundY - 6, 1280, 8);
+  softShadow(ctx, 470, groundY, 120, 22, 0.4);
+  softShadow(ctx, 838, groundY, 130, 24, 0.4);
+  ctx.save();
+  ctx.translate(470, groundY);
+  ctx.scale(2.2, 2.2);
+  drawTurkey(ctx, { width: 66, height: 74, facing: -1, onGround: true, runPhase: 1.2, invuln: 0, flap: 0, hiding: false }, -33, -74, 0);
+  ctx.restore();
+  ctx.save();
+  ctx.translate(838, groundY);
+  ctx.scale(2.0, 2.0);
+  drawFarmer(ctx, { width: 70, height: 96, facing: -1, runPhase: 0.6, state: 'chase', bubble: '' }, -35, -96, 0);
+  ctx.restore();
+
+  // The controls on their own readable strip along the bottom.
+  ctx.fillStyle = 'rgba(22,12,18,0.86)';
+  ctx.fillRect(0, 664, 1280, 56);
   ctx.fillStyle = PAL.straw;
-  ctx.font = '15px system-ui, sans-serif';
-  ctx.fillText('Arrows / WASD move · Space jump · Shift dash · S hide · P pause · M mute', 640, 540);
-  if (best) ctx.fillText('Best: ' + best.score + ' · ' + best.metres + ' m', 640, 568);
+  ctx.fillRect(0, 664, 1280, 2);
+  ctx.fillStyle = PAL.cream;
+  ctx.font = '17px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Arrows / WASD move · Space jump · Shift dash · S hide · P pause · M mute', 640, 692);
 }
 
 export function drawHowTo(ctx) {

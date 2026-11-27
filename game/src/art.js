@@ -31,7 +31,7 @@ export const PAL = {
   ink: '#2a1a12',
 };
 
-function rr(ctx, x, y, w, h, r) {
+export function rr(ctx, x, y, w, h, r) {
   const rad = Math.min(r, w / 2, h / 2);
   ctx.beginPath();
   ctx.moveTo(x + rad, y);
@@ -53,13 +53,22 @@ export function drawBackground(ctx, stageIndex, camX, time) {
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
 
-  // Low sun.
-  ctx.fillStyle = PAL.sun;
-  ctx.globalAlpha = 0.9;
+  // Low moon with a soft halo, kept to the right so the title band stays clear.
+  const moonX = VIEW_W * 0.84 - camX * 0.02;
+  const halo = ctx.createRadialGradient(moonX, 132, 20, moonX, 132, 190);
+  halo.addColorStop(0, 'rgba(255,226,150,0.55)');
+  halo.addColorStop(0.45, 'rgba(255,196,110,0.18)');
+  halo.addColorStop(1, 'rgba(255,180,90,0)');
+  ctx.fillStyle = halo;
+  ctx.fillRect(moonX - 200, -70, 400, 400);
+  const disc = ctx.createRadialGradient(moonX - 16, 116, 8, moonX, 132, 62);
+  disc.addColorStop(0, '#fff6d8');
+  disc.addColorStop(0.7, PAL.sun);
+  disc.addColorStop(1, '#e8a63c');
+  ctx.fillStyle = disc;
   ctx.beginPath();
-  ctx.arc(VIEW_W * 0.74 - camX * 0.02, 150, 64, 0, Math.PI * 2);
+  ctx.arc(moonX, 132, 58, 0, Math.PI * 2);
   ctx.fill();
-  ctx.globalAlpha = 1;
 
   if (stageIndex === 2) drawKitchenBack(ctx, camX);
   else drawOutdoorBack(ctx, stageIndex, camX, time);
