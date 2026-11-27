@@ -2,7 +2,9 @@
 
 ## Done
 - Read RULES.txt (task, gate, dossier, judge) and the starter; quoted the makefun anchor.
-- Copied from the starter only: main.ts, serve.ts, vendor/makefun-game.ts, LICENSE (unchanged).
+- Copied from the starter only: serve.ts, vendor/makefun-game.ts, LICENSE (unchanged).
+- main.ts: written by the agent (own code) to copy game/ + screenshots/ and write dossier.json
+  with buildDossier (same caps as the scorer). No longer the kit's starter byte-for-byte.
 - Wrote the whole game under game/ (own art/audio/names), one file per job:
   config, random, input, turkey, farmer, hazards, pickups, camera, art, hud, screens, audio,
   world, state, shots, main, plus index.html.
@@ -20,12 +22,12 @@
   1280x720 each < 256 KiB (quality stepped down by code, sizes printed), plus the smoke test.
 
 ## True outputs (last run)
-- 1-run.jpg ~70 KB, 2-farmyard.jpg ~67 KB, 3-title.jpg ~84 KB, 4-end.jpg ~69 KB (all < 262144 B).
+- 1-run.jpg ~73 KB, 2-farmyard.jpg ~67 KB, 3-title.jpg ~84 KB, 4-end.jpg ~69 KB (all < 262144 B).
 - Smoke: title loads true; after Start screen=play; held Right 3 s moved x 160 -> ~885 and
   distance 4.0 -> ~22 m; Space jump y 486 -> ~374 (jumps 1); console errors 0.
-- `MAKEFUN_OUTPUT_DIR=... node main.ts` writes game/, screenshots/, dossier.json; dossier ~471 KB
+- `MAKEFUN_OUTPUT_DIR=... node main.ts` writes game/, screenshots/, dossier.json; dossier 471098 B
   (< 1.5 MB).
 
 ## Next
-- (none blocking) Could add more stage variety / tuning; core game, farmer, hazards, both end
-  screens, screenshots and hand-in all work.
+- (none blocking) Core game, farmer, hazards, both end screens, screenshots and hand-in all work;
+  main.ts is now agent-authored.
