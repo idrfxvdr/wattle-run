@@ -1,0 +1,96 @@
+// The heads-up display drawn over the running game: score, distance in metres with a progress bar
+// to the escape gate, the three feather lives, the dash meter, the stage name and a live "Hollis
+// is N m behind!" farmer meter. hud.js only draws; it reads state. One clear job: the HUD.
+
+import { GATE_X, PIXELS_PER_METRE, STAGES } from './config.js';
+import { PAL } from './art.js';
+
+export function drawHud(ctx, state) {
+  const turkey = state.turkey;
+  const metres = Math.max(0, Math.floor(turkey.x / PIXELS_PER_METRE));
+  const progress = Math.min(1, turkey.x / GATE_X);
+  const gap = Math.max(0, Math.round((turkey.x - state.farmer.x) / PIXELS_PER_METRE));
+
+  ctx.save();
+  ctx.textBaseline = 'middle';
+
+  // Top bar.
+  ctx.fillStyle = 'rgba(42,26,18,0.55)';
+  ctx.fillRect(0, 0, 1280, 64);
+
+  // Score.
+  ctx.fillStyle = PAL.cream;
+  ctx.font = 'bold 22px system-ui, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('Score ' + state.score, 20, 24);
+  ctx.font = '14px system-ui, sans-serif';
+  ctx.fillStyle = PAL.straw;
+  ctx.fillText('Stage ' + (state.stage + 1) + ' · ' + STAGES[state.stage].name, 20, 48);
+
+  // Distance + progress bar.
+  ctx.textAlign = 'right';
+  ctx.fillStyle = PAL.cream;
+  ctx.font = 'bold 22px system-ui, sans-serif';
+  ctx.fillText(metres + ' m', 1260, 24);
+  const barX = 940;
+  const barY = 40;
+  const barW = 320;
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.fillRect(barX, barY, barW, 12);
+  ctx.fillStyle = PAL.pumpkin;
+  ctx.fillRect(barX, barY, barW * progress, 12);
+  ctx.strokeStyle = PAL.cream;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(barX, barY, barW, 12);
+  // Gate marker.
+  ctx.fillStyle = PAL.straw;
+  ctx.fillRect(barX + barW - 4, barY - 4, 6, 20);
+
+  // Feathers (lives).
+  for (let i = 0; i < 3; i += 1) {
+    drawFeather(ctx, 30 + i * 30, 92, i < state.lives);
+  }
+
+  // Dash meter.
+  ctx.textAlign = 'left';
+  ctx.fillStyle = PAL.cream;
+  ctx.font = '13px system-ui, sans-serif';
+  ctx.fillText('DASH', 130, 84);
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.fillRect(130, 92, 120, 10);
+  ctx.fillStyle = PAL.straw;
+  ctx.fillRect(130, 92, 120 * (turkey.dashMeter / 100), 10);
+
+  // Farmer distance meter.
+  const danger = gap < 8;
+  ctx.textAlign = 'center';
+  ctx.fillStyle = danger ? PAL.maple : PAL.cream;
+  ctx.font = 'bold 20px system-ui, sans-serif';
+  const msg = state.pieTimer > 0 ? 'Hollis is fooled! (' + Math.ceil(state.pieTimer) + 's)' : 'Hollis is ' + gap + ' m behind!';
+  ctx.fillText(msg, 640, 92);
+
+  // Pie disguise timer ring.
+  if (state.pieTimer > 0) {
+    ctx.fillStyle = PAL.cream;
+    ctx.font = '13px system-ui, sans-serif';
+    ctx.fillText('PIE DISGUISE', 1120, 84);
+  }
+
+  ctx.restore();
+}
+
+function drawFeather(ctx, x, y, alive) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = alive ? PAL.wattle : 'rgba(255,255,255,0.18)';
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 8, 16, 0.4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = alive ? PAL.cream : 'rgba(255,255,255,0.1)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(0, -14);
+  ctx.lineTo(0, 14);
+  ctx.stroke();
+  ctx.restore();
+}
