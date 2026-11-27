@@ -435,16 +435,40 @@ export function drawTurkey(ctx, t, sx, sy, time) {
   drawTailFan(ctx);
 
   if (t.hiding) {
-    // Only the tail feathers show above the hay; the rest of Tom is tucked away.
+    // Only the tail feathers show in a neat fan peeking from the top of the hide spot.
     ctx.save();
-    ctx.translate(0, -78);
-    ctx.scale(0.85, 0.85);
-    drawTailFan(ctx);
+    ctx.translate(0, -50);
+    const hideFan = [
+      [-0.85, PAL.bronze],
+      [-0.56, PAL.rust],
+      [-0.28, PAL.gold],
+      [0, PAL.bronzeHi],
+      [0.28, PAL.gold],
+      [0.56, PAL.rust],
+      [0.85, PAL.bronze],
+    ];
+    for (const [angle, color] of hideFan) {
+      ctx.save();
+      ctx.rotate(angle);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.ellipse(0, -28, 11, 26, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(40,20,10,0.35)';
+      ctx.beginPath();
+      ctx.ellipse(0, -32, 6, 16, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = PAL.gold;
+      ctx.beginPath();
+      ctx.ellipse(0, -46, 4.5, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
     ctx.restore();
     ctx.fillStyle = PAL.straw;
     ctx.font = 'bold 20px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('shh…', 0, -126);
+    ctx.fillText('shh…', 0, -122);
     ctx.restore();
     return;
   }

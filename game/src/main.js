@@ -64,10 +64,24 @@ function drawScene(screen) {
   drawBackground(ctx, s.stage, camX, s.time);
   drawGround(ctx, s.stage, camX);
 
+  let actorsDrawn = false;
+  function drawActors() {
+    if (screen !== 'title') {
+      drawTurkey(ctx, s.turkey, sx(s.turkey.x, camX), s.turkey.y, s.time);
+      drawFarmer(ctx, s.farmer, sx(s.farmer.x, camX), 560 - s.farmer.height, s.time);
+    }
+    actorsDrawn = true;
+  }
+
   for (const p of s.props) {
     const px = sx(p.x, camX);
     if (px < -260 || px > 1280 + 260) continue;
-    drawProp(ctx, p, px);
+    if (s.turkey.hiding && s.turkey.hideSpot && p.x === s.turkey.hideSpot.x && p.type === s.turkey.hideSpot.type) {
+      drawActors();
+      drawProp(ctx, p, px);
+    } else {
+      drawProp(ctx, p, px);
+    }
   }
   drawGate(ctx, sx(s.gateX, camX));
 
@@ -83,10 +97,7 @@ function drawScene(screen) {
     drawHazard(ctx, h, px);
   }
 
-  if (screen !== 'title') {
-    drawTurkey(ctx, s.turkey, sx(s.turkey.x, camX), s.turkey.y, s.time);
-    drawFarmer(ctx, s.farmer, sx(s.farmer.x, camX), 560 - s.farmer.height, s.time);
-  }
+  if (!actorsDrawn) drawActors();
 
   ctx.restore();
 

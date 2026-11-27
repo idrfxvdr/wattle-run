@@ -133,6 +133,7 @@ function poseKitchenCover(world) {
   s.farmer.bubbleTimer = 5;
   s.farmer.lunge = 0.5;
   s.spotFlash = 1.2;
+  s.lives = 2;
   s.score = 1240;
   s.corn = 18;
   s.stage = 2;

@@ -29,12 +29,22 @@
   1280x720 each < 256 KiB (quality stepped down by code, sizes printed), plus the smoke test.
 
 ## True outputs (last run)
-- 1-run.jpg 145676 B, 2-farmyard.jpg 97065 B, 3-title.jpg 120961 B, 4-end.jpg 107362 B
+- 1-run.jpg 150712 B, 2-farmyard.jpg 99079 B, 3-title.jpg 121007 B, 4-end.jpg 109216 B
   (all < 262144 B).
-- Smoke: title loads true; after Start screen=play; Space jump y 486 -> 366 (jumps 1); held Right 3 s
-  moved x 160 -> ~685 and distance 5.3 -> ~22.8 m; console errors 0.
-- `MAKEFUN_OUTPUT_DIR=... node main.ts` writes game/, screenshots/, dossier.json; dossier ~0.73 MB
-  (< 1.5 MB).
+- Smoke: title loads true; after Start screen=play; Space jump y 486.0 -> 366.0 (jumps 1); held Right 3 s
+  moved x 160.0 -> 685.0 and distance 5.3 -> 22.8 m; console errors 0.
+- `MAKEFUN_OUTPUT_DIR=... node main.ts` writes game/, screenshots/, dossier.json; dossier 751527 B
+  (~0.75 MB, < 1.5 MB).
+
+## Polish round 2
+- Cover (`1-run.jpg`): set `lives = 2` in `poseKitchenCover` and brightened active HUD feathers
+  (dimmed lost ones) in `hud.js`.
+- HUD message (`hud.js`): wrapped the Hollis gap / pie message in a dark rounded chip with bright text.
+- End screen (`4-end.jpg`, `screens.js`): moved the woods gate and "WOODS" sign to the right side
+  (`x = 976..1244`) clear of the stats card, and scaled/repositioned Tom (`1.85x` at `y = 600`)
+  so he is fully visible above the bottom edge.
+- Farmyard hiding (`2-farmyard.jpg`, `art.js` + `main.js`): drew hiding tail feathers as a neat
+  upward fan peeking from the top of the bale and drew the bale in front of the body.
 
 ## Next
 - (none blocking) Core game, farmer, hazards, both end screens, screenshots and hand-in all work;

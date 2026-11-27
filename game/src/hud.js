@@ -61,12 +61,19 @@ export function drawHud(ctx, state) {
   ctx.fillStyle = PAL.straw;
   ctx.fillRect(130, 92, 120 * (turkey.dashMeter / 100), 10);
 
-  // Farmer distance meter.
+  // Farmer distance meter in its own readable rounded chip.
   const danger = gap < 8;
   ctx.textAlign = 'center';
-  ctx.fillStyle = danger ? PAL.maple : PAL.cream;
   ctx.font = 'bold 20px system-ui, sans-serif';
   const msg = state.pieTimer > 0 ? 'Hollis is fooled! (' + Math.ceil(state.pieTimer) + 's)' : 'Hollis is ' + gap + ' m behind!';
+  const chipW = Math.ceil(ctx.measureText(msg).width) + 36;
+  ctx.fillStyle = 'rgba(24,12,22,0.88)';
+  rr(ctx, 640 - chipW / 2, 70, chipW, 44, 14);
+  ctx.fill();
+  ctx.strokeStyle = danger ? PAL.pumpkin : 'rgba(233,196,106,0.45)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = danger ? '#ffd166' : PAL.cream;
   ctx.fillText(msg, 640, 92);
 
   // Stage banner when a stage starts.
@@ -118,15 +125,21 @@ export function drawHud(ctx, state) {
 function drawFeather(ctx, x, y, alive) {
   ctx.save();
   ctx.translate(x, y);
-  ctx.fillStyle = alive ? PAL.wattle : 'rgba(255,255,255,0.18)';
+  ctx.fillStyle = alive ? PAL.straw : 'rgba(255,255,255,0.16)';
   ctx.beginPath();
-  ctx.ellipse(0, 0, 8, 16, 0.4, 0, Math.PI * 2);
+  ctx.ellipse(0, 0, 9, 17, 0.4, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = alive ? PAL.cream : 'rgba(255,255,255,0.1)';
-  ctx.lineWidth = 1.5;
+  if (alive) {
+    ctx.fillStyle = PAL.pumpkin;
+    ctx.beginPath();
+    ctx.ellipse(2, -3, 5, 11, 0.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.strokeStyle = alive ? PAL.cream : 'rgba(255,255,255,0.12)';
+  ctx.lineWidth = alive ? 2 : 1.2;
   ctx.beginPath();
-  ctx.moveTo(0, -14);
-  ctx.lineTo(0, 14);
+  ctx.moveTo(-2, -15);
+  ctx.lineTo(2, 15);
   ctx.stroke();
   ctx.restore();
 }

@@ -264,21 +264,21 @@ function drawWoodsScene(ctx, time) {
     }
   }
 
-  // The gate itself, open, with the woods dark beyond.
+  // The gate itself, open, with the woods dark beyond (on the right side, clear of the stats card).
   ctx.fillStyle = '#241715';
-  ctx.fillRect(560, 330, 220, 250);
+  ctx.fillRect(1000, 330, 220, 250);
   ctx.fillStyle = '#6b4a2a';
-  ctx.fillRect(536, 300, 22, 280);
-  ctx.fillRect(782, 300, 22, 280);
-  ctx.fillRect(536, 292, 268, 20);
+  ctx.fillRect(976, 300, 22, 280);
+  ctx.fillRect(1222, 300, 22, 280);
+  ctx.fillRect(976, 292, 268, 20);
   ctx.fillStyle = PAL.straw;
-  rr(ctx, 606, 236, 128, 40, 8);
+  rr(ctx, 1046, 236, 128, 40, 8);
   ctx.fill();
   ctx.fillStyle = PAL.ink;
   ctx.font = 'bold 22px system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('WOODS', 670, 257);
+  ctx.fillText('WOODS', 1110, 257);
 
   // Fallen leaves drifting down.
   for (let i = 0; i < 26; i += 1) {
@@ -306,10 +306,10 @@ export function drawEscaped(ctx, stats, drawn) {
   drawWoodsScene(ctx, stats.time);
 
   // Tom, free, in the foreground; Hollis left behind with an empty net.
-  softShadow(ctx, 236, 668, 130, 24, 0.45);
+  softShadow(ctx, 253, 696, 105, 18, 0.45);
   ctx.save();
-  ctx.translate(236, 668);
-  ctx.scale(2.4, 2.4);
+  ctx.translate(220, 600);
+  ctx.scale(1.85, 1.85);
   drawTurkey(ctx, { width: 66, height: 74, facing: 1, onGround: true, runPhase: 2.4, invuln: 0, flap: 0, hiding: false }, -33, -74, 0);
   ctx.restore();
   softShadow(ctx, 1074, 646, 120, 22, 0.4);
