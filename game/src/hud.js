@@ -95,6 +95,23 @@ export function drawHud(ctx, state) {
     ctx.fillText('PIE DISGUISE', 1120, 84);
   }
 
+  // The "SPOTTED!" flash when Hollis catches sight of Tom.
+  if (state.spotFlash > 0) {
+    const k = Math.min(1, state.spotFlash / 0.35);
+    ctx.save();
+    ctx.globalAlpha = k;
+    ctx.translate(640, 210);
+    ctx.rotate(-0.04);
+    ctx.font = '900 64px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = PAL.barnDark;
+    ctx.strokeText('SPOTTED!', 0, 0);
+    ctx.fillStyle = PAL.straw;
+    ctx.fillText('SPOTTED!', 0, 0);
+    ctx.restore();
+  }
+
   ctx.restore();
 }
 

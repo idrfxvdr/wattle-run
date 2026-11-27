@@ -37,6 +37,12 @@ function buildProps(stageIndex, start, end, rng) {
     for (let x = start + 300; x < end - 100; x += rng.range(260, 380)) {
       props.push({ type: 'chicken', x, w: 30, phase: rng.range(0, 6.28) });
     }
+    for (let x = start + 200; x < end - 100; x += rng.range(180, 300)) {
+      props.push({ type: 'pumpkin', x, w: 44, scale: rng.range(0.7, 1.15) });
+    }
+    for (let x = start + 640; x < end - 100; x += rng.range(240, 360)) {
+      props.push({ type: 'cornstalk', x, w: 40, phase: rng.range(0, 6.28) });
+    }
   } else if (stageIndex === 1) {
     for (let x = start + 360; x < end - 200; x += rng.range(520, 720)) {
       props.push({ type: 'haybale', x, w: 90, h: 70 });
@@ -80,6 +86,7 @@ export function createWorld(rng) {
     closeCalls: 0,
     closeCooldown: 0,
     banner: null,
+    spotFlash: 0,
     time: 0,
     pieTimer: 0,
     status: 'run',
@@ -101,6 +108,7 @@ export function createWorld(rng) {
     state.closeCalls = 0;
     state.closeCooldown = 0;
     state.banner = null;
+    state.spotFlash = 0;
     state.time = 0;
     state.pieTimer = 0;
     state.status = 'run';
@@ -133,6 +141,7 @@ export function createWorld(rng) {
       if (state.banner.timer <= 0) state.banner = null;
     }
     if (state.closeCooldown > 0) state.closeCooldown -= dt;
+    if (state.spotFlash > 0) state.spotFlash -= dt;
 
     const turkey = state.turkey;
     const farmer = state.farmer;
@@ -162,7 +171,10 @@ export function createWorld(rng) {
     const farmerWorld = { turkey: disguised ? { ...turkey, hiding: true } : turkey, gateX: GATE_X };
     const prevFarmerState = farmer.state;
     const spot = updateFarmer(farmer, farmerWorld, dt);
-    if (spot.spotted) events |= EVENT_SPOTTED;
+    if (spot.spotted) {
+      events |= EVENT_SPOTTED;
+      state.spotFlash = 1.2;
+    }
     if (prevFarmerState !== farmer.state && farmer.state === 'corner') shakeCamera(state.camera, 0.4);
 
     if (!isTitle) {

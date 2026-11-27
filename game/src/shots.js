@@ -76,7 +76,9 @@ function poseFarmyard(world) {
   const s = world.state;
   const t = s.turkey;
   s.status = 'run';
-  let spot = s.hideSpots.find((h) => h.type === 'hay' && Math.abs(h.x - t.x) < 400);
+  s.spotFlash = 0;
+  s.banner = null;
+  let spot = s.hideSpots.find((h) => h.type === 'hay' && Math.abs(h.x - t.x) < 900);
   if (!spot) spot = s.hideSpots.find((h) => h.type === 'hay');
   if (spot) {
     t.x = spot.x + 10;
@@ -85,11 +87,13 @@ function poseFarmyard(world) {
     t.hiding = true;
     t.hideSpot = spot;
   }
-  s.farmer.x = t.x - 220;
+  s.farmer.x = t.x - 250;
   s.farmer.state = 'search';
   s.farmer.bubble = '?';
   s.farmer.bubbleTimer = 5;
   s.farmer.timer = 0;
+  s.score = 180;
+  s.corn = 6;
   s.camera.x = Math.max(0, t.x - 1280 * 0.34);
 }
 
@@ -97,13 +101,15 @@ function poseKitchenCover(world) {
   const s = world.state;
   const t = s.turkey;
   s.status = 'run';
+  s.banner = null;
   t.invuln = 0;
+  t.hiding = false;
   let oven = s.hazards.find((h) => h.type === 'oven' && h.x > t.x - 100 && h.x < t.x + 500);
   if (!oven) oven = s.hazards.find((h) => h.type === 'oven');
   if (oven) {
     t.x = oven.x - 10;
-    t.y = 560 - t.height - 120;
-    t.vy = -100;
+    t.y = 560 - t.height - 130;
+    t.vy = -120;
     t.onGround = false;
     t.jumps = 1;
     oven.phase = 'blast';
@@ -115,16 +121,20 @@ function poseKitchenCover(world) {
     knife = { type: 'knife', x: t.x + 260, y: 560 - 150, w: 96, h: 20, phase: 'idle', timer: 0.4, vx: 0, glint: 0.8 };
     s.hazards.push(knife);
   }
-  knife.x = t.x + 240;
-  knife.phase = 'idle';
-  knife.glint = 1;
+  knife.x = t.x + 250;
+  knife.y = t.y - 26;
+  knife.phase = 'thrown';
   knife.timer = 0.3;
-  s.farmer.x = t.x - 260;
+  knife.vx = -560;
+  knife.glint = 1;
+  s.farmer.x = t.x - 210;
   s.farmer.state = 'spot';
   s.farmer.bubble = '!';
   s.farmer.bubbleTimer = 5;
   s.farmer.lunge = 0.5;
+  s.spotFlash = 1.2;
   s.score = 1240;
+  s.corn = 18;
   s.stage = 2;
   s.camera.x = Math.max(0, t.x - 1280 * 0.34);
 }
