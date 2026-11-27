@@ -13,12 +13,14 @@ export const FARMER_CORNER = 'corner';
 
 export function createFarmer() {
   return {
-    x: -220,
+    x: -160,
     y: 0,
     width: FARMER.width,
     height: FARMER.height,
     state: FARMER_CHASE,
     timer: 0,
+    surge: 0,
+    surgeTimer: 4.5,
     facing: 1,
     runPhase: 0,
     bubble: '',
@@ -73,12 +75,22 @@ export function updateFarmer(farmer, world, dt) {
   farmer.timer += dt;
   switch (farmer.state) {
     case FARMER_CHASE: {
+      // He matches Tom's pace, then surges every few seconds: the gap keeps closing.
+      if (farmer.surge > 0) farmer.surge -= dt;
+      else {
+        farmer.surgeTimer -= dt;
+        if (farmer.surgeTimer <= 0) {
+          farmer.surge = 1.1;
+          farmer.surgeTimer = 5.5;
+        }
+      }
+      const speed = FARMER.chaseSpeed * (farmer.surge > 0 ? 1.25 : 1) * (gap > 760 ? 1.45 : gap < 200 ? 0.9 : 1);
       // Close the gap; if very close, lunge with the net.
       if (gap < 120 && !turkey.hiding) {
         setState(farmer, FARMER_CORNER);
         farmer.lunge = 0.5;
       } else {
-        farmer.x += FARMER.chaseSpeed * dt;
+        farmer.x += speed * dt;
       }
       if (canSee && gap < FARMER.sightRange * 0.7 && farmer.bubble !== '!') {
         // Already chasing; no new spot event.
@@ -93,7 +105,7 @@ export function updateFarmer(farmer, world, dt) {
         farmer.bubble = '!';
         farmer.bubbleTimer = 1.0;
         spottedNow = true;
-      } else if (farmer.timer > 1.6) {
+      } else if (farmer.timer > 1.0) {
         setState(farmer, FARMER_CHASE);
       }
       break;

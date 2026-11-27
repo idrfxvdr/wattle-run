@@ -17,8 +17,8 @@ export function buildPickups(stageIndex, start, end, rng) {
   const list = [];
   for (let x = start + 260; x < end - 120; x += rng.range(220, 340)) {
     const r = rng();
-    if (r < 0.6) list.push(make(PICK_CORN, x, GROUND_Y - 46 - rng.range(0, 60)));
-    else if (r < 0.85) list.push(make(PICK_ACORN, x, GROUND_Y - 46 - rng.range(0, 90)));
+    if (r < 0.62) list.push(make(PICK_CORN, x, GROUND_Y - 46 - rng.range(0, 60)));
+    else if (r < 0.9) list.push(make(PICK_ACORN, x, GROUND_Y - 46 - rng.range(0, 90)));
     else list.push(make(PICK_PIE, x, GROUND_Y - 46));
   }
   return list;

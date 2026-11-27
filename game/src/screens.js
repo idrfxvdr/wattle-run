@@ -220,32 +220,147 @@ export function drawCaught(ctx, stats, drawn) {
   ctx.fillText('or press Space / click', 640, 580);
 }
 
-export function drawEscaped(ctx, stats, drawn) {
-  // Woods at dusk behind the win card.
-  ctx.fillStyle = 'rgba(20,30,20,0.55)';
+/** The woods gate at dusk: the way out, drawn full-bleed behind the win card. */
+function drawWoodsScene(ctx, time) {
+  const sky = ctx.createLinearGradient(0, 0, 0, 720);
+  sky.addColorStop(0, '#2b2140');
+  sky.addColorStop(0.5, '#6d3450');
+  sky.addColorStop(1, '#d9662a');
+  ctx.fillStyle = sky;
   ctx.fillRect(0, 0, 1280, 720);
-  handTitle(ctx, 'FREE BIRD!', 640, 150, 88);
-  stars(ctx, stats.stars, 640, 250);
 
-  // Tom and Hollis small, Tom free, Hollis baffled.
-  ctx.save();
-  ctx.translate(560, 360);
-  ctx.scale(0.9, 0.9);
-  drawTurkey(ctx, { width: 66, height: 74, facing: 1, onGround: true, runPhase: 0, invuln: 0, flap: 0, hiding: false }, -33, -37, 0);
-  ctx.restore();
-  ctx.save();
-  ctx.translate(760, 360);
-  ctx.scale(0.9, 0.9);
-  drawFarmer(ctx, { width: 70, height: 96, facing: -1, runPhase: 0, state: 'search', bubble: '?' }, -35, -48, 0);
-  ctx.restore();
+  // Low sun glow behind the trees.
+  const glow = ctx.createRadialGradient(880, 300, 30, 880, 300, 320);
+  glow.addColorStop(0, 'rgba(255,206,120,0.55)');
+  glow.addColorStop(1, 'rgba(255,150,60,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(540, 0, 700, 640);
 
-  ctx.fillStyle = PAL.cream;
-  ctx.font = '22px system-ui, sans-serif';
+  // Far tree line.
+  ctx.fillStyle = '#3a2b3e';
+  for (let i = -1; i < 9; i += 1) {
+    const bx = i * 170 + 40;
+    ctx.beginPath();
+    ctx.ellipse(bx, 470, 130, 90, 0, Math.PI, 0);
+    ctx.fill();
+  }
+  // Near trunks with autumn canopies.
+  const trunks = [70, 300, 1010, 1210];
+  for (const tx of trunks) {
+    ctx.fillStyle = '#2e1f1a';
+    ctx.fillRect(tx - 14, 250, 28, 330);
+    ctx.fillStyle = '#8a3b22';
+    const blobs = [[0, -40, 96], [-60, 10, 70], [62, 6, 74], [-20, -100, 66], [30, -96, 60]];
+    for (const [bx, by, br] of blobs) {
+      ctx.beginPath();
+      ctx.arc(tx + bx, 260 + by, br, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#b5342a';
+    for (const [bx, by, br] of blobs) {
+      ctx.beginPath();
+      ctx.arc(tx + bx + 18, 268 + by, br * 0.55, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // The gate itself, open, with the woods dark beyond.
+  ctx.fillStyle = '#241715';
+  ctx.fillRect(560, 330, 220, 250);
+  ctx.fillStyle = '#6b4a2a';
+  ctx.fillRect(536, 300, 22, 280);
+  ctx.fillRect(782, 300, 22, 280);
+  ctx.fillRect(536, 292, 268, 20);
+  ctx.fillStyle = PAL.straw;
+  rr(ctx, 606, 236, 128, 40, 8);
+  ctx.fill();
+  ctx.fillStyle = PAL.ink;
+  ctx.font = 'bold 22px system-ui, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(`Score ${stats.score}   ·   ${stats.metres} m   ·   ${stats.time}s`, 640, 470);
-  ctx.fillText(drawn, 640, 504);
-  button(ctx, 'Restart', 500, 540, 280, 56, true);
+  ctx.textBaseline = 'middle';
+  ctx.fillText('WOODS', 670, 257);
+
+  // Fallen leaves drifting down.
+  for (let i = 0; i < 26; i += 1) {
+    const lx = (i * 137 + Math.sin(time * 0.6 + i) * 40) % 1280;
+    const ly = (i * 89 + time * 22 * (0.4 + (i % 5) * 0.12)) % 700;
+    ctx.save();
+    ctx.translate(lx, ly);
+    ctx.rotate(time * 0.8 + i);
+    ctx.fillStyle = i % 3 === 0 ? '#b5342a' : i % 3 === 1 ? '#e8722a' : '#e9c46a';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 9, 4.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Forest floor.
+  const floor = ctx.createLinearGradient(0, 580, 0, 720);
+  floor.addColorStop(0, '#5c3a24');
+  floor.addColorStop(1, '#2f1d14');
+  ctx.fillStyle = floor;
+  ctx.fillRect(0, 580, 1280, 140);
+}
+
+export function drawEscaped(ctx, stats, drawn) {
+  drawWoodsScene(ctx, stats.time);
+
+  // Tom, free, in the foreground; Hollis left behind with an empty net.
+  softShadow(ctx, 236, 668, 130, 24, 0.45);
+  ctx.save();
+  ctx.translate(236, 668);
+  ctx.scale(2.4, 2.4);
+  drawTurkey(ctx, { width: 66, height: 74, facing: 1, onGround: true, runPhase: 2.4, invuln: 0, flap: 0, hiding: false }, -33, -74, 0);
+  ctx.restore();
+  softShadow(ctx, 1074, 646, 120, 22, 0.4);
+  ctx.save();
+  ctx.translate(1074, 646);
+  ctx.scale(1.9, 1.9);
+  drawFarmer(ctx, { width: 70, height: 96, facing: -1, runPhase: 0.2, state: 'search', bubble: '?' }, -35, -96, 0);
+  ctx.restore();
+
+  handTitle(ctx, 'FREE BIRD!', 640, 74, 76);
+
+  // The stats card.
+  panel(ctx, 336, 122, 608, 336, 22);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  const rows = [
+    ['Score', String(stats.score)],
+    ['Distance', stats.metres + ' m'],
+    ['Time', stats.time + ' s'],
+    ['Corn', String(stats.corn)],
+    ['Close calls', String(stats.closeCalls)],
+    ['Best run', stats.best ? stats.best.score + ' pts' : '—'],
+  ];
+  rows.forEach((row, i) => {
+    const col = i < 3 ? 0 : 1;
+    const y = 176 + (i % 3) * 62;
+    const lx = col === 0 ? 372 : 660;
+    const vx = col === 0 ? 596 : 884;
+    ctx.fillStyle = PAL.straw;
+    ctx.font = '18px system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(row[0], lx, y);
+    ctx.fillStyle = PAL.cream;
+    ctx.font = 'bold 26px system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(row[1], vx, y);
+  });
+  // Stars row across the card's foot.
+  ctx.textAlign = 'left';
+  ctx.fillStyle = PAL.straw;
+  ctx.font = '18px system-ui, sans-serif';
+  ctx.fillText('Stars', 372, 362);
+  stars(ctx, stats.stars, 700, 362);
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = PAL.cream;
+  ctx.font = '20px system-ui, sans-serif';
+  ctx.fillText(drawn, 640, 412);
+
+  button(ctx, 'Restart', 500, 486, 280, 56, true);
   ctx.fillStyle = PAL.straw;
   ctx.font = '15px system-ui, sans-serif';
-  ctx.fillText('or press Space / click', 640, 620);
+  ctx.fillText('or press Space / click', 640, 566);
 }

@@ -17,7 +17,7 @@ import {
 } from './config.js';
 import { createTurkey, knockbackTurkey, resetTurkey, updateTurkey } from './turkey.js';
 import { createFarmer, farmerCaught, resetFarmer, updateFarmer } from './farmer.js';
-import { buildHazards, inPuddle, updateHazards } from './hazards.js';
+import { buildHazards, hazardHurts, inPuddle, updateHazards } from './hazards.js';
 import { buildPickups, PICK_ACORN, PICK_PIE, updatePickups } from './pickups.js';
 import { createCamera, resetCamera, shakeCamera, updateCamera } from './camera.js';
 
@@ -76,6 +76,10 @@ export function createWorld(rng) {
     hideSpots: [],
     lives: 3,
     score: 0,
+    corn: 0,
+    closeCalls: 0,
+    closeCooldown: 0,
+    banner: null,
     time: 0,
     pieTimer: 0,
     status: 'run',
@@ -93,6 +97,10 @@ export function createWorld(rng) {
     state.hideSpots = [];
     state.lives = 3;
     state.score = 0;
+    state.corn = 0;
+    state.closeCalls = 0;
+    state.closeCooldown = 0;
+    state.banner = null;
     state.time = 0;
     state.pieTimer = 0;
     state.status = 'run';
@@ -106,6 +114,9 @@ export function createWorld(rng) {
       state.hazards.push(...buildHazards(i, s.start, s.end, layoutRng));
       state.pickups.push(...buildPickups(i, s.start, s.end, layoutRng));
     }
+    // A fair start: the first stretch of the farmyard is clear, and the run opens with a banner.
+    state.hazards = state.hazards.filter((h) => h.x > 1400);
+    state.banner = { text: `Stage 1 · ${STAGES[0].name}`, timer: 2.8 };
   }
 
   /**
@@ -117,6 +128,11 @@ export function createWorld(rng) {
   function step(dt, controls, isTitle) {
     let events = 0;
     state.time += dt;
+    if (state.banner) {
+      state.banner.timer -= dt;
+      if (state.banner.timer <= 0) state.banner = null;
+    }
+    if (state.closeCooldown > 0) state.closeCooldown -= dt;
 
     const turkey = state.turkey;
     const farmer = state.farmer;
@@ -168,8 +184,24 @@ export function createWorld(rng) {
       for (const kind of got) {
         if (kind === PICK_ACORN) turkey.dashMeter = Math.min(100, turkey.dashMeter + 50);
         else if (kind === PICK_PIE) state.pieTimer = 3;
-        else state.score += 10;
+        else {
+          state.score += 25;
+          state.corn += 1;
+        }
         events |= EVENT_PICKUP;
+      }
+
+      // A close call: Hollis breathing down Tom's neck, or a hot hazard just missing him.
+      const gap = turkey.x - farmer.x;
+      let nearMiss = false;
+      for (const h of state.hazards) {
+        if (!hazardHurts(h)) continue;
+        const dx = Math.abs(h.x + h.w / 2 - (turkey.x + turkey.width / 2));
+        if (dx < 120) nearMiss = true;
+      }
+      if (!turkey.hiding && state.closeCooldown <= 0 && (nearMiss || (gap > 0 && gap < 300))) {
+        state.closeCalls += 1;
+        state.closeCooldown = 2;
       }
 
       // Caught by the farmer.
@@ -193,6 +225,7 @@ export function createWorld(rng) {
     for (let i = 0; i < STAGES.length; i += 1) if (turkey.x >= STAGES[i].start) newStage = i;
     if (newStage !== state.stage) {
       state.stage = newStage;
+      state.banner = { text: `Stage ${newStage + 1} · ${STAGES[newStage].name}`, timer: 2.8 };
       events |= EVENT_STAGE;
     }
 

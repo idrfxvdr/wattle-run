@@ -26,11 +26,12 @@ function makeAutopilot(world) {
 }
 
 /** Run the real sim forward until the turkey reaches `targetX` (or a step cap). */
-function runTo(world, targetX, autopilot, capSeconds = 120) {
+function runTo(world, targetX, autopilot, capSeconds = 120, godMode = false) {
   const steps = Math.floor(capSeconds / STEP);
   for (let i = 0; i < steps; i += 1) {
     if (world.state.turkey.x >= targetX) break;
     if (world.state.status !== 'run') break;
+    if (godMode) world.state.lives = 3;
     world.step(STEP, autopilot(), false);
   }
 }
@@ -56,7 +57,7 @@ export function stageShot(name, world) {
   }
 
   if (name === 'end') {
-    runTo(world, GATE_X + 10, auto, 180);
+    runTo(world, GATE_X + 10, auto, 200, true);
     if (world.state.status !== 'escaped') {
       world.state.turkey.x = GATE_X + 5;
       world.step(STEP, { direction: 1, jump: false, jumpHeld: false, dash: false, dashHeld: false, hideHeld: false }, false);
@@ -123,7 +124,8 @@ function poseKitchenCover(world) {
   s.farmer.bubble = '!';
   s.farmer.bubbleTimer = 5;
   s.farmer.lunge = 0.5;
-  s.score = 240;
+  s.score = 1240;
+  s.stage = 2;
   s.camera.x = Math.max(0, t.x - 1280 * 0.34);
 }
 

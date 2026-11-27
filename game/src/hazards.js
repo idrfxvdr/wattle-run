@@ -142,7 +142,7 @@ function updateSteam(h, dt) {
   }
 }
 
-function hazardHurts(h) {
+export function hazardHurts(h) {
   if (h.type === HAZ_OVEN) return h.phase === 'blast';
   if (h.type === HAZ_KNIFE) return h.phase === 'thrown';
   if (h.type === HAZ_APPLE) return true;

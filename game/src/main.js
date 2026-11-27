@@ -106,7 +106,10 @@ function endStats() {
     metres: distanceMetres(s),
     stage: s.stage + 1,
     time: Math.round(s.time),
-    stars: s.status === 'escaped' ? (s.time < 70 ? 3 : s.time < 110 ? 2 : 1) : 0,
+    corn: s.corn,
+    closeCalls: s.closeCalls,
+    stars: s.status === 'escaped' ? (s.time < 115 ? 3 : s.time < 145 ? 2 : 1) : 0,
+    best: stateMachine ? stateMachine.best : null,
   };
 }
 

@@ -12,15 +12,15 @@ export const GROUND_Y = 560;
 export const STEP = 1 / 60;
 
 /** World pixels per displayed metre, for the distance readout and progress bar. */
-export const PIXELS_PER_METRE = 40;
+export const PIXELS_PER_METRE = 30;
 
 /** The three stages, each a [startX, endX] slice of the world, and the escape gate beyond them. */
 export const STAGES = [
-  { name: 'Farmyard', start: 0, end: 3200 },
-  { name: 'Barn & Orchard', start: 3200, end: 6400 },
-  { name: 'Farm Kitchen', start: 6400, end: 9600 },
+  { name: 'Farmyard', start: 0, end: 10000 },
+  { name: 'Barn & Orchard', start: 10000, end: 20000 },
+  { name: 'Farm Kitchen', start: 20000, end: 33000 },
 ];
-export const GATE_X = 9600;
+export const GATE_X = 33000;
 
 /** Turkey movement. */
 export const TURKEY = {
@@ -36,7 +36,7 @@ export const TURKEY = {
   dashCooldown: 0.35,
 };
 
-/** Farmer chase tuning. */
+/** Farmer chase tuning. He matches Tom's pace, so a clean run is a narrow escape. */
 export const FARMER = {
   width: 70,
   height: 96,

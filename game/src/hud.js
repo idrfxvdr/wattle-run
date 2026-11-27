@@ -3,7 +3,7 @@
 // is N m behind!" farmer meter. hud.js only draws; it reads state. One clear job: the HUD.
 
 import { GATE_X, PIXELS_PER_METRE, STAGES } from './config.js';
-import { PAL } from './art.js';
+import { PAL, rr } from './art.js';
 
 export function drawHud(ctx, state) {
   const turkey = state.turkey;
@@ -68,6 +68,25 @@ export function drawHud(ctx, state) {
   ctx.font = 'bold 20px system-ui, sans-serif';
   const msg = state.pieTimer > 0 ? 'Hollis is fooled! (' + Math.ceil(state.pieTimer) + 's)' : 'Hollis is ' + gap + ' m behind!';
   ctx.fillText(msg, 640, 92);
+
+  // Stage banner when a stage starts.
+  if (state.banner) {
+    const t = state.banner.timer;
+    const alpha = Math.max(0, Math.min(1, t / 0.5, (2.8 - t) / 0.3));
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = 'rgba(24,12,22,0.72)';
+    rr(ctx, 340, 132, 600, 62, 16);
+    ctx.fill();
+    ctx.strokeStyle = PAL.straw;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = PAL.straw;
+    ctx.font = 'bold 30px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(state.banner.text, 640, 164);
+    ctx.restore();
+  }
 
   // Pie disguise timer ring.
   if (state.pieTimer > 0) {

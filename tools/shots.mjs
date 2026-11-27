@@ -111,12 +111,12 @@ async function main() {
   console.log('after Start -> screen:', await page.evaluate('window.__screen'));
 
   const x0 = await page.evaluate('window.__state.turkey.x');
-  const d0 = await page.evaluate('window.__state.turkey.x / 40');
+  const d0 = await page.evaluate('window.__state.turkey.x / 30'); // 30 world pixels to the metre
   await page.keyboard.down('ArrowRight');
   await page.waitForTimeout(3000);
   await page.keyboard.up('ArrowRight');
   const x1 = await page.evaluate('window.__state.turkey.x');
-  const d1 = await page.evaluate('window.__state.turkey.x / 40');
+  const d1 = await page.evaluate('window.__state.turkey.x / 30');
   console.log(`held Right 3s: x ${x0.toFixed(1)} -> ${x1.toFixed(1)} | distance ${d0.toFixed(1)} -> ${d1.toFixed(1)} m`);
 
   const yBefore = await page.evaluate('window.__state.turkey.y');
