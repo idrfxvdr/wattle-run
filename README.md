@@ -1,5 +1,9 @@
 # Wattle Run
 
+[![make.fun · turkey-run-game-01](https://make.fun/badge/turkey-run-game-01.svg)](https://make.fun/bounty/turkey-run-game-01?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01)
+[![rank](https://make.fun/badge/turkey-run-game-01/idrfxvdr/wattle-run/rank.svg)](https://make.fun/bounty/turkey-run-game-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01)
+[![reward](https://make.fun/badge/turkey-run-game-01/idrfxvdr/wattle-run/reward.svg)](https://make.fun/bounty/turkey-run-game-01?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01)
+
 An original 2D side-on turkey escape game drawn entirely on an HTML canvas (no library, no build
 step, no network). Tom, a plump bronze turkey with a red wattle, flees Fernbrook Farm the day
 before Thanksgiving, chased by Farmer Hollis and dodging the oven and the carving knife across
